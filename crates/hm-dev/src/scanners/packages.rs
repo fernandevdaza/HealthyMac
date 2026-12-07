@@ -350,10 +350,12 @@ pub(super) fn specs() -> Vec<CacheSpec> {
             risk: Risk::Safe,
             recovery: Recovery::Redownload,
             selected: true,
-            blocked_by: &[],
+            // While any uv is running (a `uvx` MCP server, say) it holds the cache, and
+            // `uv cache clean` waits five minutes for it before giving up.
+            blocked_by: &["uv"],
             explanation: t!(
-                "Paquetes que uv ha descargado. Tus entornos virtuales siguen funcionando, pero como comparten archivos con esta caché, lo que se libera puede ser menos de lo indicado. Tus Python y herramientas de uv no se tocan.",
-                "Packages uv has downloaded. Your virtual environments keep working, but since they share files with this cache, it may free less than shown. Python versions and tools installed with uv are left alone."
+                "Paquetes que uv ha descargado. Tus entornos virtuales siguen funcionando, pero como comparten archivos con esta caché, lo que se libera puede ser menos de lo indicado. Tus Python y herramientas de uv no se tocan. Si algo está usando uv en ese momento, como un servidor MCP lanzado con uvx, se omite, porque uv no deja limpiar su caché mientras está en uso.",
+                "Packages uv has downloaded. Your virtual environments keep working, but since they share files with this cache, it may free less than shown. Python versions and tools installed with uv are left alone. If something is using uv at the time, such as an MCP server started with uvx, it is skipped, because uv won't clean its cache while it's in use."
             ),
         },
         CacheSpec {
@@ -633,6 +635,16 @@ mod tests {
         assert!(all_targets(&found)
             .iter()
             .all(|path| !path.ends_with("settings.xml")));
+    }
+
+    #[test]
+    fn uv_cache_waits_until_uv_is_closed() {
+        let fx = Fixture::new();
+        fx.file(".cache/uv/wheels-v5/a.whl", b"x");
+        for found in [no_tools(&fx.ctx()), with_all_tools(&fx.ctx())] {
+            let uv = key(&found, "uv").unwrap();
+            assert_eq!(uv.blocked_by, vec!["uv".to_string()]);
+        }
     }
 
     #[test]
