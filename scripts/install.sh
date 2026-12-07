@@ -1,8 +1,9 @@
 #!/bin/sh
 # Installs the latest HealthyMac release into /Applications.
 #
-# The app is signed ad hoc, not notarized. A browser would mark the download as quarantined and
-# Gatekeeper would block it; curl doesn't, so this path needs no extra steps.
+# Releases from 0.3.1 on are signed with a Developer ID and notarized, so the DMG from a browser
+# opens too. This script stays for a one-line install, and it still works for the older, ad hoc
+# releases, because curl doesn't mark its download as quarantined.
 set -eu
 
 url="https://github.com/fernandevdaza/HealthyMac/releases/latest/download/HealthyMac-mac-arm64.dmg"

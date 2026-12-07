@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/versión-0.3.0-6e6e73?style=flat-square&labelColor=3a3a3c" alt="versión 0.3.0">
-  <img src="https://img.shields.io/badge/tests-695%20pasan-248a3d?style=flat-square&labelColor=3a3a3c" alt="695 tests que pasan">
+  <img src="https://img.shields.io/badge/versión-0.3.1-6e6e73?style=flat-square&labelColor=3a3a3c" alt="versión 0.3.1">
+  <img src="https://img.shields.io/badge/tests-698%20pasan-248a3d?style=flat-square&labelColor=3a3a3c" alt="698 tests que pasan">
   <img src="https://img.shields.io/badge/runtimes%20de%20IA-14-6e6e73?style=flat-square&labelColor=3a3a3c" alt="14 runtimes de IA">
   <img src="https://img.shields.io/badge/páginas-13-6e6e73?style=flat-square&labelColor=3a3a3c" alt="13 páginas">
   <img src="https://img.shields.io/badge/interfaz-español%20%7C%20inglés-6e6e73?style=flat-square&labelColor=3a3a3c" alt="Interfaz en español e inglés">
@@ -34,7 +34,7 @@
 
 <div align="center">
 
-| **Tamaños reales** | **14 runtimes de IA** | **Primero a la Papelera** | **695 tests** | **12 MB** |
+| **Tamaños reales** | **14 runtimes de IA** | **Primero a la Papelera** | **698 tests** | **12 MB** |
 |:---:|:---:|:---:|:---:|:---:|
 | cuenta los clones APFS y los enlaces duros | un solo inventario, comparado con el límite de memoria de Metal | cada ruta se revalida justo antes de actuar | seguridad, escáneres y analizadores | ~1 % de CPU y ~100 MB de RAM en reposo |
 
@@ -117,9 +117,10 @@ Eso instala la última versión en `/Applications`. ¿Lo prefieres a mano? Desca
 **[Versiones](https://github.com/fernandevdaza/HealthyMac/releases)** y arrastra la app a Aplicaciones.
 
 > [!NOTE]
-> HealthyMac tiene firma ad hoc, no está notarizada: para eso hace falta un Apple Developer ID de pago. macOS bloquea una
-> app así cuando se ha descargado con el navegador. Para abrirla, ejecuta `xattr -cr /Applications/HealthyMac.app` o
-> permítela en *Ajustes del Sistema → Privacidad y seguridad*. La instalación por Terminal no necesita esto.
+> Desde la 0.3.1, HealthyMac está firmada con un Developer ID y notarizada por Apple, así que el DMG se abre como
+> cualquier otra descarga, y macOS conserva los permisos que le des, como el acceso total al disco, de una actualización a
+> otra. Hasta la 0.3.0 tenía firma ad hoc: si macOS bloquea alguna de esas versiones, ejecuta
+> `xattr -cr /Applications/HealthyMac.app` o actualízala.
 
 Desde la 0.2.0, la app se actualiza sola desde *Ajustes → Actualizaciones* o *HealthyMac → Buscar actualizaciones…*. La
 0.1.0 no trae actualizador: ejecuta el comando de arriba una vez más para tenerlo.
@@ -167,9 +168,9 @@ cargo test --workspace
 |---|---:|---|
 | `hm-system` | 229 | Escáneres, guardas de permisos, puntuación de salud, árbol de disco, analizadores del monitor, comprobaciones de seguridad |
 | `hm-ai` | 192 | Lectura de GGUF, almacenes de modelos, encaje en memoria, duplicados, runtimes |
-| `hm-dev` | 154 | Reglas de artefactos y actividad de proyectos, cachés de paquetes, Docker, puertos |
+| `hm-dev` | 155 | Reglas de artefactos y actividad de proyectos, cachés de paquetes, Docker, puertos |
 | `hm-core` | 72 | Política de seguridad, limpiador, tamaños APFS, clonado, la macro `t!` |
-| `hm-app` | 47 | Lógica de selección, disposición del treemap, agrupación de listas, recorte de textos, el actualizador |
+| `hm-app` | 49 | Lógica de selección, disposición del treemap, agrupación de listas, recorte de textos, el actualizador |
 | `hm-cli` | 1 | Idioma según la configuración regional |
 
 Otros dos tests usan la Papelera real, y están ignorados por defecto porque dejan archivos diminutos en ella.

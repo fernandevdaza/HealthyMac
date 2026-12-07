@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6e6e73?style=flat-square&labelColor=3a3a3c" alt="version 0.3.0">
-  <img src="https://img.shields.io/badge/tests-695%20passing-248a3d?style=flat-square&labelColor=3a3a3c" alt="695 tests passing">
+  <img src="https://img.shields.io/badge/version-0.3.1-6e6e73?style=flat-square&labelColor=3a3a3c" alt="version 0.3.1">
+  <img src="https://img.shields.io/badge/tests-698%20passing-248a3d?style=flat-square&labelColor=3a3a3c" alt="698 tests passing">
   <img src="https://img.shields.io/badge/AI%20runtimes-14-6e6e73?style=flat-square&labelColor=3a3a3c" alt="14 AI runtimes">
   <img src="https://img.shields.io/badge/pages-13-6e6e73?style=flat-square&labelColor=3a3a3c" alt="13 pages">
   <img src="https://img.shields.io/badge/UI-English%20%7C%20Spanish-6e6e73?style=flat-square&labelColor=3a3a3c" alt="Interface in English and Spanish">
@@ -34,7 +34,7 @@
 
 <div align="center">
 
-| **Real sizes** | **14 AI runtimes** | **Trash first** | **695 tests** | **12 MB** |
+| **Real sizes** | **14 AI runtimes** | **Trash first** | **698 tests** | **12 MB** |
 |:---:|:---:|:---:|:---:|:---:|
 | APFS clones and hard links accounted for | one inventory, checked against Metal's memory limit | every path re-checked right before acting | safety, scanners and parsers | ~1% CPU and ~100 MB of RAM at rest |
 
@@ -115,9 +115,9 @@ That installs the latest release in `/Applications`. Prefer doing it by hand? Do
 **[Releases](https://github.com/fernandevdaza/HealthyMac/releases)** and drag the app to Applications.
 
 > [!NOTE]
-> HealthyMac is signed ad hoc, not notarized: that takes a paid Apple Developer ID. macOS blocks an app like that when
-> it was downloaded with a browser. To open it, run `xattr -cr /Applications/HealthyMac.app`, or allow it in
-> *System Settings → Privacy & Security*. The Terminal install above doesn't need this.
+> From 0.3.1 on, HealthyMac is signed with a Developer ID and notarized by Apple, so the DMG opens like any other
+> download, and macOS keeps the permissions you give it, such as Full Disk Access, from one update to the next. Versions
+> up to 0.3.0 were signed ad hoc: if macOS blocks one of them, run `xattr -cr /Applications/HealthyMac.app` or update.
 
 From 0.2.0 on, the app updates itself from *Settings → Updates* or *HealthyMac → Check for Updates…*. Version 0.1.0 has
 no updater: run the command above once more to get it.
@@ -165,9 +165,9 @@ cargo test --workspace
 |---|---:|---|
 | `hm-system` | 229 | Scanners, permission guards, health score, disk tree, monitor parsers, security checks |
 | `hm-ai` | 192 | GGUF parsing, model stores, memory fit, duplicates, runtimes |
-| `hm-dev` | 154 | Artifact rules and project activity, package caches, Docker, ports |
+| `hm-dev` | 155 | Artifact rules and project activity, package caches, Docker, ports |
 | `hm-core` | 72 | Safety policy, cleaner, APFS sizes, cloning, the `t!` macro |
-| `hm-app` | 47 | Selection logic, treemap layout, list grouping, text truncation, the updater |
+| `hm-app` | 49 | Selection logic, treemap layout, list grouping, text truncation, the updater |
 | `hm-cli` | 1 | Language from the locale |
 
 Two more tests exercise the real Trash, and are ignored by default because they leave tiny files in it.

@@ -398,7 +398,63 @@ fn verify_app(app: &Path, version: Version) -> Result<()> {
             "La firma de la app nueva no es válida",
             "The new app's signature isn't valid"
         ),
+    )?;
+
+    // A copy signed with a Developer ID only takes updates signed by the same team, so a release
+    // swapped on GitHub can't replace it. Ad hoc copies (0.3.0 and older, or local builds) can't
+    // tell one ad hoc signature from another, so for them the checksum above is what counts.
+    let Some(team) = running_bundle().and_then(|bundle| team_of(&bundle)) else {
+        return Ok(());
+    };
+    let requirement = same_team(&team);
+    let pinned = run(
+        Path::new("/usr/bin/codesign"),
+        &[
+            "--verify",
+            "--deep",
+            "--strict",
+            "-R",
+            requirement.as_str(),
+            app.as_str(),
+        ],
+        Duration::from_secs(60),
+    )?;
+    ensure_success(
+        &pinned,
+        &tf!(
+            "La app nueva no está firmada por el mismo desarrollador ({team})",
+            "The new app isn't signed by the same developer ({team})"
+        ),
     )
+}
+
+/// A code requirement met only by code signed through Apple's CA for `team`.
+fn same_team(team: &str) -> String {
+    format!("=anchor apple generic and certificate leaf[subject.OU] = \"{team}\"")
+}
+
+/// The Team ID an app is signed with, or `None` if it is signed ad hoc or not at all.
+fn team_of(app: &Path) -> Option<String> {
+    let app = app.to_string_lossy().into_owned();
+    let output = run(
+        Path::new("/usr/bin/codesign"),
+        &["-dv", "--verbose=2", app.as_str()],
+        Duration::from_secs(30),
+    )
+    .ok()?;
+    parse_team(&output.stderr)
+}
+
+fn parse_team(codesign: &str) -> Option<String> {
+    let team = codesign
+        .lines()
+        .find_map(|line| line.strip_prefix("TeamIdentifier="))?
+        .trim();
+    (!team.is_empty() && team != "not set").then(|| team.to_string())
+}
+
+fn running_bundle() -> Option<PathBuf> {
+    hm_core::safety::running_program().and_then(|exe| bundle_of(&exe))
 }
 
 fn plist_value(plist: &Path, key: &str) -> Result<String> {
@@ -429,7 +485,7 @@ pub enum InstallTarget {
 }
 
 pub fn install_target() -> InstallTarget {
-    let Some(bundle) = hm_core::safety::running_program().and_then(|exe| bundle_of(&exe)) else {
+    let Some(bundle) = running_bundle() else {
         return InstallTarget::NotBundled;
     };
     let folder = bundle.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -538,6 +594,30 @@ pub fn summary(notes: &str, max_chars: usize) -> String {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn reads_the_team_from_codesign() {
+        let developer_id = "Identifier=dev.healthymac.app\nTeamIdentifier=K4H88W28W5\n";
+        assert_eq!(parse_team(developer_id).as_deref(), Some("K4H88W28W5"));
+        assert_eq!(
+            parse_team("Signature=adhoc\nTeamIdentifier=not set\n"),
+            None
+        );
+        assert_eq!(parse_team("Signature=adhoc\n"), None);
+    }
+
+    #[test]
+    fn code_from_another_team_fails_the_same_team_requirement() {
+        // /bin/ls is Apple's: the requirement compiles (a syntax error would exit 1) but isn't met.
+        let requirement = same_team("K4H88W28W5");
+        let output = run(
+            Path::new("/usr/bin/codesign"),
+            &["--verify", "-R", requirement.as_str(), "/bin/ls"],
+            Duration::from_secs(30),
+        )
+        .unwrap();
+        assert_eq!(output.code, Some(3), "{}", output.stderr);
+    }
 
     #[test]
     fn versions_compare_by_number_and_reject_pre_releases() {

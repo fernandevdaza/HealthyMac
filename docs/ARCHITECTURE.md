@@ -46,9 +46,12 @@ quien usa IA local. UI en GPUI.
 9. **Lo único que sale a internet es el actualizador** (`crates/hm-app/src/update.rs`): una
    consulta diaria a la API de releases de GitHub, que se puede desactivar, y la descarga cuando el
    usuario la pide. Antes de instalar comprueba el SHA-256 que publica GitHub, la firma, el bundle id
-   y la versión. `HEALTHYMAC_UPDATE_URL` lo apunta a un servidor local para probarlo de punta a punta.
-   Para que funcione, cada release necesita su `HealthyMac-mac-arm64.dmg` (`scripts/package.sh`) y
-   la etiqueta `vX.Y.Z` igual a la versión del workspace.
+   y la versión. Si la app instalada está firmada con un Developer ID, la nueva tiene que estarlo por
+   el mismo equipo. `HEALTHYMAC_UPDATE_URL` lo apunta a un servidor local para probarlo de punta a
+   punta. Para que funcione, cada release necesita su `HealthyMac-mac-arm64.dmg` y la etiqueta
+   `vX.Y.Z` igual a la versión del workspace. `scripts/package.sh` firma con el primer «Developer ID
+   Application» del llavero y notariza con el perfil de notarytool `healthymac`; sin Developer ID,
+   firma ad hoc.
 
 ## Modelo
 
